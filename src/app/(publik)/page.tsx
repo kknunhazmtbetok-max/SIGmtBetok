@@ -25,6 +25,19 @@ export default function Home() {
       ...fasilitasList.map((item) => item.kategori),
     ]),
   ];
+  const layerPanelProps = {
+    activeCategory: kategoriAktif,
+    categories: kategoriList.map((value) => ({
+      value,
+      label: getCategoryLabel(value),
+      count: fasilitasList.filter((item) => item.kategori === value).length,
+    })),
+    onCategoryChange: ubahKategori,
+    onToggleBoundaries: setTampilkanBatas,
+    onToggleFacilities: ubahLapisanFasilitas,
+    showBoundaries: tampilkanBatas,
+    showFacilities: tampilkanFasilitas,
+  };
 
   function pilihFasilitas(fasilitas: Fasilitas) {
     setTerpilih(fasilitas);
@@ -84,35 +97,25 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="absolute left-4 top-[84px] z-10 w-[calc(100vw-2rem)] space-y-3 sm:left-6 sm:w-80">
+      <div className="absolute left-3 right-3 top-[80px] z-10 space-y-3 sm:left-6 sm:right-auto sm:top-[84px] sm:w-80">
         <SearchBox
           facilities={fasilitasList}
           onQueryChange={setPencarian}
           onSelect={pilihFasilitas}
           query={pencarian}
         />
-        <LayerPanel
-          activeCategory={kategoriAktif}
-          categories={kategoriList.map((value) => ({
-            value,
-            label: getCategoryLabel(value),
-            count: fasilitasList.filter((item) => item.kategori === value).length,
-          }))}
-          onCategoryChange={ubahKategori}
-          onToggleBoundaries={setTampilkanBatas}
-          onToggleFacilities={ubahLapisanFasilitas}
-          showBoundaries={tampilkanBatas}
-          showFacilities={tampilkanFasilitas}
-        />
+        <LayerPanel {...layerPanelProps} />
       </div>
 
       {terpilih && (
-        <div className="absolute right-4 top-[84px] z-10 w-[calc(100vw-2rem)] sm:right-6 sm:w-80">
-          <DetailCard facility={terpilih} onClose={() => setTerpilih(null)} />
+        <div className="absolute inset-x-3 top-[80px] z-10 sm:inset-x-auto sm:right-6 sm:top-[84px] sm:w-80">
+          <div className="max-h-[calc(100dvh-96px)] overflow-y-auto overscroll-contain">
+            <DetailCard facility={terpilih} onClose={() => setTerpilih(null)} />
+          </div>
         </div>
       )}
 
-      <aside className="absolute bottom-4 left-4 z-10 flex items-center gap-4 rounded-2xl border border-white/80 bg-white/95 px-4 py-3 shadow-lg backdrop-blur sm:bottom-6 sm:left-6">
+      <aside className="absolute bottom-3 left-3 z-10 flex items-center gap-3 rounded-2xl border border-white/80 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur sm:bottom-6 sm:left-6 sm:gap-4 sm:px-4 sm:py-3">
         <div>
           <p className="text-lg font-bold leading-none text-slate-900">{fasilitasList.length}</p>
           <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Fasilitas</p>

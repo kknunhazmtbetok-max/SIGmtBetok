@@ -262,23 +262,25 @@ export default function AdminDashboard() {
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-10 flex h-[76px] items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-8">
-          <div>
-            <p className="text-xs font-medium text-slate-500">SIG Desa Montong Betok / Admin</p>
-            <h1 className="mt-0.5 text-lg font-bold tracking-tight text-slate-900">Dashboard</h1>
+        <header className="sticky top-0 z-10 flex min-h-[68px] items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-3 py-2 backdrop-blur sm:h-[76px] sm:px-8">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[10px] font-medium text-slate-500 sm:text-xs">SIG Desa Montong Betok / Admin</p>
+            <h1 className="mt-0.5 text-base font-bold tracking-tight text-slate-900 sm:text-lg">Dashboard</h1>
           </div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800 sm:px-4 sm:text-sm"
-          >
-            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4">
-              <path d="m2 5.5 5-2 6 2 5-2v11l-5 2-6-2-5 2v-11Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-              <path d="M7 3.5v11m6-9v11" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
-            <span className="hidden sm:inline">Buka peta publik</span>
-            <span className="sm:hidden">Peta publik</span>
-          </Link>
-          <SignOutButton />
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <Link
+              href="/"
+              className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800 sm:px-4 sm:text-sm"
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4">
+                <path d="m2 5.5 5-2 6 2 5-2v11l-5 2-6-2-5 2v-11Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                <path d="M7 3.5v11m6-9v11" stroke="currentColor" strokeWidth="1.5" />
+              </svg>
+              <span className="hidden sm:inline">Buka peta publik</span>
+              <span className="sm:hidden">Peta publik</span>
+            </Link>
+            <SignOutButton />
+          </div>
         </header>
 
         <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-8">
@@ -413,20 +415,20 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          <section aria-label="Statistik data" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-label="Statistik data" className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             {stats.map((stat, index) => (
               <article
                 key={stat.label}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-sm font-medium text-slate-500">{stat.label}</p>
-                    <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">{stat.value}</p>
+                    <p className="text-xs font-medium text-slate-500 sm:text-sm">{stat.label}</p>
+                    <p className="mt-3 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{stat.value}</p>
                     <p className="mt-1 text-xs text-slate-400">{stat.detail}</p>
                   </div>
                   <span
-                    className={`flex size-10 items-center justify-center rounded-xl ${
+                    className={`flex size-8 shrink-0 items-center justify-center rounded-xl sm:size-10 ${
                       ["bg-emerald-50 text-emerald-700", "bg-sky-50 text-sky-700", "bg-violet-50 text-violet-700", "bg-amber-50 text-amber-700"][index]
                     }`}
                   >
@@ -451,7 +453,52 @@ export default function AdminDashboard() {
                   {facilities.length} data
                 </span>
               </div>
-              <div className="overflow-x-auto">
+              <div className="space-y-3 p-3 md:hidden">
+                {spatialData.facilities.features.map((feature) => {
+                  const facility = feature.properties;
+                  const [longitude, latitude] = feature.geometry.coordinates;
+
+                  return (
+                    <article key={facility.id} className="rounded-xl border border-slate-200 p-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="text-sm font-semibold leading-5 text-slate-900">{facility.nama}</h3>
+                        <span className={`shrink-0 rounded-full px-2 py-1 text-[10px] font-semibold ring-1 ring-inset ${categoryColors[facility.kategori] ?? "bg-slate-100 text-slate-700 ring-slate-500/15"}`}>
+                          {getCategoryLabel(facility.kategori)}
+                        </span>
+                      </div>
+                      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                        <div>
+                          <dt className="text-slate-500">Dusun</dt>
+                          <dd className="mt-0.5 font-medium text-slate-700">{facility.dusun}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-slate-500">Jam layanan</dt>
+                          <dd className="mt-0.5 font-medium text-slate-700">{facility.jam || "Belum tersedia"}</dd>
+                        </div>
+                        <div className="col-span-2">
+                          <dt className="text-slate-500">Koordinat</dt>
+                          <dd className="mt-0.5 break-all font-mono text-[11px] text-slate-600">
+                            {longitude.toFixed(6)}, {latitude.toFixed(6)}
+                          </dd>
+                        </div>
+                      </dl>
+                      <button
+                        type="button"
+                        disabled={!ready || saving}
+                        onClick={() => editFacilityLocation(feature)}
+                        className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-4">
+                          <path d="M10 17s6-4.5 6-9a6 6 0 1 0-12 0c0 4.5 6 9 6 9Z" stroke="currentColor" strokeWidth="1.5" />
+                          <circle cx="10" cy="8" r="2" stroke="currentColor" strokeWidth="1.5" />
+                        </svg>
+                        Edit data
+                      </button>
+                    </article>
+                  );
+                })}
+              </div>
+              <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[850px] text-left text-sm">
                   <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     <tr>
@@ -635,7 +682,7 @@ export default function AdminDashboard() {
           </section>
 
           <section aria-label="Batas wilayah dusun" className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-6">
+            <div className="flex flex-col gap-3 border-b border-slate-100 px-3 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-6">
               <div>
                 <h2 className="text-base font-bold text-slate-900">Batas wilayah dan nama dusun</h2>
                 <p className="mt-1 text-xs text-slate-500">
@@ -645,7 +692,7 @@ export default function AdminDashboard() {
                   Semua poligon saat ini adalah perkiraan dan bukan batas resmi. Delapan nama mengacu pada daftar Pemkab Lombok Timur; nama lainnya berasal dari sumber tambahan atau konfirmasi pengguna. Verifikasi bentuk dan nama sebelum digunakan sebagai data resmi.
                 </p>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-start">
                 <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
                   {spatialData.boundaries.features.length} wilayah
                 </span>
@@ -653,13 +700,36 @@ export default function AdminDashboard() {
                   type="button"
                   disabled={!ready || saving}
                   onClick={startAddingBoundary}
-                  className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="min-h-10 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Tambah dusun
                 </button>
               </div>
             </div>
-            <div className="overflow-x-auto">
+            <div className="space-y-3 p-3 md:hidden">
+              {spatialData.boundaries.features.map((feature, index) => (
+                <article key={`${feature.properties.nama}-${index}`} className="rounded-xl border border-slate-200 p-3">
+                  <h3 className="text-sm font-semibold text-slate-900">{feature.properties.nama}</h3>
+                  {feature.properties.sumberNama && (
+                    <p className="mt-1 text-xs text-slate-500">{feature.properties.sumberNama}</p>
+                  )}
+                  <div className="mt-3 flex items-center justify-between gap-3">
+                    <span className="text-xs text-slate-600">
+                      {Math.max(0, feature.geometry.coordinates[0].length - 1)} titik batas
+                    </span>
+                    <button
+                      type="button"
+                      disabled={!ready || saving}
+                      onClick={() => editBoundary(index)}
+                      className="min-h-10 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      Edit batas
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[560px] text-left text-sm">
                 <thead className="bg-slate-50 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                   <tr>
