@@ -1,0 +1,47 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 1,
+        "nama": "Kantor Desa Montong Betok",
+        "kategori": "pemerintahan",
+        "dusun": "Belum diverifikasi",
+        "jam": "",
+        "kontak": "",
+        "sumber": "OpenStreetMap",
+        "urlSumber": "https://www.openstreetmap.org/?mlat=-8.6003466&mlon=116.4004838#map=18/-8.6003466/116.4004838"
+      },
+      "geometry": { "type": "Point", "coordinates": [116.4004838, -8.6003466] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 2,
+        "nama": "Puskesmas Montong Betok",
+        "kategori": "kesehatan",
+        "dusun": "Belum diverifikasi",
+        "jam": "",
+        "kontak": "",
+        "sumber": "OpenStreetMap; dusun administratif perlu dikonfirmasi",
+        "urlSumber": "https://www.openstreetmap.org/?mlat=-8.6014036&mlon=116.4007110#map=18/-8.6014036/116.4007110"
+      },
+      "geometry": { "type": "Point", "coordinates": [116.400711, -8.6014036] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 3,
+        "nama": "SD Negeri 3 Montong Betok",
+        "kategori": "pendidikan",
+        "dusun": "Belum diverifikasi",
+        "jam": "",
+        "kontak": "",
+        "sumber": "Data Referensi Kemdikbud via Zekolah",
+        "urlSumber": "https://data-sekolah.zekolah.id/sekolah/sd-negeri-3-montong-betok-175140"
+      },
+      "geometry": { "type": "Point", "coordinates": [116.4003, -8.6015] }
+    }
+  ]
+}

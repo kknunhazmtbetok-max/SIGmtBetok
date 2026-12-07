@@ -9,13 +9,25 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@neon/auth": "^0.8.2",
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20",
+    "@tanstack/react-query": "^5.108.6",
+    "@turf/turf": "^7.5.1",
+    "@vercel/functions": "^3.12.1",
+    "maplibre-gl": "^6.21.0",
     "next": "16.5.0",
+    "pg": "^8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-map-gl": "^8.1.3",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",

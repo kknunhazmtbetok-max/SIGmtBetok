@@ -1,0 +1,60 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "nama": "Gading", "status": "perkiraan", "sumberNama": "Pemkab Lombok Timur; nama batas belum dipetakan resmi" },
+      "geometry": { "type": "Polygon", "coordinates": [[[116.388,-8.585],[116.396,-8.585],[116.396,-8.594],[116.388,-8.594],[116.388,-8.585]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "Paok Kuning", "status": "perkiraan", "sumberNama": "Pemkab Lombok Timur; nama batas belum dipetakan resmi" },
+      "geometry": { "type": "Polygon", "coordinates": [[[116.396,-8.585],[116.404,-8.585],[116.404,-8.594],[116.396,-8.594],[116.396,-8.585]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "Beleng", "status": "perkiraan", "sumberNama": "Sumber tambahan dan konfirmasi pengguna; perlu verifikasi resmi" },
+      "geometry": { "type": "Polygon", "coordinates": [[[116.404,-8.585],[116.412,-8.585],[116.412,-8.594],[116.404,-8.594],[116.404,-8.585]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "Temayang", "status": "perkiraan", "sumberNama": "Pemkab Lombok Timur; nama batas belum dipetakan resmi" },
+      "geometry": { "type": "Polygon", "coordinates": [[[116.388,-8.594],[116.396,-8.594],[116.396,-8.603],[116.388,-8.603],[116.388,-8.594]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "Sundi", "status": "perkiraan", "sumberNama": "Pemkab Lombok Timur; nama batas belum dipetakan resmi" },
+      "geometry": { "type": "Polygon", "coordinates": [[[116.396,-8.594],[116.404,-8.594],[116.404,-8.603],[116.396,-8.603],[116.396,-8.594]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "Otak Desa", "status": "perkiraan", "sumberNama": "Nama dari konfirmasi pengguna; perlu verifikasi resmi" },
+      "geometry": { "type": "Polygon", "coordinates": [[[116.404,-8.594],[116.412,-8.594],[116.412,-8.603],[116.404,-8.603],[116.404,-8.594]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "Mujur", "status": "perkiraan", "sumberNama": "Pemkab Lombok Timur; nama batas belum dipetakan resmi" },
+      "geometry": { "type": "Polygon", "coordinates": [[[116.388,-8.603],[116.396,-8.603],[116.396,-8.612],[116.388,-8.612],[116.388,-8.603]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "Lekong Lima Barat", "status": "perkiraan", "sumberNama": "Pemkab Lombok Timur; nama batas belum dipetakan resmi" },
+      "geometry": { "type": "Polygon", "coordinates": [[[116.396,-8.603],[116.404,-8.603],[116.404,-8.612],[116.396,-8.612],[116.396,-8.603]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "Lekong Lima Timur", "status": "perkiraan", "sumberNama": "Pemkab Lombok Timur; nama batas belum dipetakan resmi" },
+      "geometry": { "type": "Polygon", "coordinates": [[[116.404,-8.603],[116.412,-8.603],[116.412,-8.612],[116.404,-8.612],[116.404,-8.603]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "Temu Bireng", "status": "perkiraan", "sumberNama": "Pemkab Lombok Timur; nama batas belum dipetakan resmi" },
+      "geometry": { "type": "Polygon", "coordinates": [[[116.388,-8.612],[116.396,-8.612],[116.396,-8.621],[116.388,-8.621],[116.388,-8.612]]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "nama": "Lekong Rempung", "status": "perkiraan", "sumberNama": "Sumber tambahan dan konfirmasi pengguna; perlu verifikasi resmi" },
+      "geometry": { "type": "Polygon", "coordinates": [[[116.396,-8.612],[116.404,-8.612],[116.404,-8.621],[116.396,-8.621],[116.396,-8.612]]] }
+    }
+  ]
+}
