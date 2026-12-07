@@ -3,6 +3,9 @@ export const CATEGORY_LABELS: Record<string, string> = {
   ibadah: "Tempat ibadah",
   kesehatan: "Kesehatan",
   pendidikan: "Pendidikan",
+  peribadatan: "Peribadatan",
+  perdagangan: "Perdagangan",
+  "ruang-terbuka": "Ruang Terbuka",
 };
 
 export function getCategoryLabel(category: string): string {

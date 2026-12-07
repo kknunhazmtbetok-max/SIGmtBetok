@@ -10,10 +10,9 @@
         "dusun": "Belum diverifikasi",
         "jam": "",
         "kontak": "",
-        "sumber": "OpenStreetMap",
-        "urlSumber": "https://www.openstreetmap.org/?mlat=-8.6003466&mlon=116.4004838#map=18/-8.6003466/116.4004838"
+        "sumber": "Koordinat dari pengguna; dusun belum diverifikasi"
       },
-      "geometry": { "type": "Point", "coordinates": [116.4004838, -8.6003466] }
+      "geometry": { "type": "Point", "coordinates": [116.40056, -8.60048] }
     },
     {
       "type": "Feature",
@@ -24,10 +23,9 @@
         "dusun": "Belum diverifikasi",
         "jam": "",
         "kontak": "",
-        "sumber": "OpenStreetMap; dusun administratif perlu dikonfirmasi",
-        "urlSumber": "https://www.openstreetmap.org/?mlat=-8.6014036&mlon=116.4007110#map=18/-8.6014036/116.4007110"
+        "sumber": "Koordinat dari pengguna; dusun belum diverifikasi"
       },
-      "geometry": { "type": "Point", "coordinates": [116.400711, -8.6014036] }
+      "geometry": { "type": "Point", "coordinates": [116.4009, -8.6012] }
     },
     {
       "type": "Feature",
@@ -42,6 +40,123 @@
         "urlSumber": "https://data-sekolah.zekolah.id/sekolah/sd-negeri-3-montong-betok-175140"
       },
       "geometry": { "type": "Point", "coordinates": [116.4003, -8.6015] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 4,
+        "nama": "Lapangan Umum Kecamatan Montong Gading",
+        "kategori": "ruang-terbuka",
+        "dusun": "Belum diverifikasi",
+        "jam": "",
+        "kontak": "",
+        "sumber": "Koordinat dari pengguna; dusun belum diverifikasi"
+      },
+      "geometry": { "type": "Point", "coordinates": [116.4013, -8.60215] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 5,
+        "nama": "Pasar Tradisional Montong Baik",
+        "kategori": "perdagangan",
+        "dusun": "Belum diverifikasi",
+        "jam": "",
+        "kontak": "",
+        "sumber": "Koordinat dari pengguna; dusun belum diverifikasi"
+      },
+      "geometry": { "type": "Point", "coordinates": [116.40144, -8.59779] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 6,
+        "nama": "Masjid Besar Misbahul Munir Montong Betok",
+        "kategori": "peribadatan",
+        "dusun": "Belum diverifikasi",
+        "jam": "",
+        "kontak": "",
+        "sumber": "Koordinat dari pengguna; dusun belum diverifikasi"
+      },
+      "geometry": { "type": "Point", "coordinates": [116.40131, -8.60398] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 7,
+        "nama": "Masjid Jami Nurul Iman Montong Baik",
+        "kategori": "peribadatan",
+        "dusun": "Belum diverifikasi",
+        "jam": "",
+        "kontak": "",
+        "sumber": "Koordinat dari pengguna; dusun belum diverifikasi"
+      },
+      "geometry": { "type": "Point", "coordinates": [116.40206, -8.59754] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 8,
+        "nama": "Masjid Asyapaah Montong Kanggo",
+        "kategori": "peribadatan",
+        "dusun": "Belum diverifikasi",
+        "jam": "",
+        "kontak": "",
+        "sumber": "Koordinat dari pengguna; dusun belum diverifikasi"
+      },
+      "geometry": { "type": "Point", "coordinates": [116.41456, -8.60344] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 9,
+        "nama": "SDN 1 Montong Betok",
+        "kategori": "pendidikan",
+        "dusun": "Belum diverifikasi",
+        "jam": "",
+        "kontak": "",
+        "sumber": "Koordinat dari pengguna; dusun belum diverifikasi"
+      },
+      "geometry": { "type": "Point", "coordinates": [116.40019, -8.60348] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 10,
+        "nama": "SD Negeri 02 Montong Betok",
+        "kategori": "pendidikan",
+        "dusun": "Belum diverifikasi",
+        "jam": "",
+        "kontak": "",
+        "sumber": "Koordinat dari pengguna; dusun belum diverifikasi"
+      },
+      "geometry": { "type": "Point", "coordinates": [116.40344, -8.59741] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 11,
+        "nama": "SDN 7 Montong Betok",
+        "kategori": "pendidikan",
+        "dusun": "Belum diverifikasi",
+        "jam": "",
+        "kontak": "",
+        "sumber": "Koordinat dari pengguna; dusun belum diverifikasi"
+      },
+      "geometry": { "type": "Point", "coordinates": [116.40994, -8.60104] }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 12,
+        "nama": "MA Nurul Iman Montong Baik",
+        "kategori": "pendidikan",
+        "dusun": "Belum diverifikasi",
+        "jam": "",
+        "kontak": "",
+        "sumber": "Koordinat dari pengguna; dusun belum diverifikasi"
+      },
+      "geometry": { "type": "Point", "coordinates": [116.40431, -8.59754] }
     }
   ]
 }
