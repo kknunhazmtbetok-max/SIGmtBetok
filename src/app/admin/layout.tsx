@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import SignOutButton from "@/components/auth/SignOutButton";
-import { auth } from "@/lib/auth/server";
+import { getAuthServer } from "@/lib/auth/server";
 import { isAdminEmail } from "@/lib/auth/admin";
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export default function AdminLayout({
 
 async function AdminAccessGate({ children }: Readonly<{ children: ReactNode }>) {
   await connection();
-  const { data: session, error } = await auth.getSession();
+  const { data: session, error } = await getAuthServer().getSession();
   if (error) {
     console.error("Gagal memeriksa sesi admin.", error);
     throw new Error("Sesi admin tidak dapat diverifikasi.");

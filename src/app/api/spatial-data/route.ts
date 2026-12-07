@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth/server";
+import { getAuthServer } from "@/lib/auth/server";
 import { isAdminEmail } from "@/lib/auth/admin";
 import {
   DEFAULT_SPATIAL_DATA,
@@ -75,7 +75,7 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   try {
-    const { data: session, error: sessionError } = await auth.getSession();
+    const { data: session, error: sessionError } = await getAuthServer().getSession();
     if (sessionError) {
       console.error("Gagal memeriksa sesi admin untuk data spasial.", sessionError);
       return Response.json(
