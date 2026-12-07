@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import MapView from "@/components/map/MapView";
 import DetailCard from "@/components/map/DetailCard";
 import LayerPanel from "@/components/map/LayerPanel";
@@ -78,12 +77,6 @@ export default function Home() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <Link
-            href="/admin"
-            className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-800"
-          >
-            Admin
-          </Link>
           <div className="hidden items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 sm:flex">
             <span className="size-2 rounded-full bg-emerald-500" />
             Peta publik
