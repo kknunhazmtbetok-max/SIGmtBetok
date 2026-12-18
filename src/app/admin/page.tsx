@@ -13,6 +13,7 @@ type FacilityDraft = {
   id: number;
   name: string;
   category: string;
+  dusun: string;
   longitude: string;
   latitude: string;
   previewCoordinates: [number, number];
@@ -46,14 +47,28 @@ export default function AdminDashboard() {
   const [facilityDraft, setFacilityDraft] = useState<FacilityDraft | null>(null);
   const [boundaryDraft, setBoundaryDraft] = useState<BoundaryDraft | null>(null);
   const [categoryDraft, setCategoryDraft] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [dusunFilter, setDusunFilter] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
   const facilities = spatialData.facilities.features.map(
     (feature) => feature.properties,
+  );
+  const filteredFacilityFeatures = spatialData.facilities.features.filter(
+    (feature) =>
+      (categoryFilter === "" ||
+        feature.properties.kategori === categoryFilter) &&
+      (dusunFilter === "" || feature.properties.dusun === dusunFilter),
   );
   const categoryOptions = [
     ...new Set([
       ...spatialData.categories,
       ...facilities.map((facility) => facility.kategori),
+    ]),
+  ];
+  const dusunOptions = [
+    ...new Set([
+      ...spatialData.boundaries.features.map((feature) => feature.properties.nama),
+      ...facilities.map((facility) => facility.dusun),
     ]),
   ];
   const knownDusunNames = new Set(
@@ -81,6 +96,7 @@ export default function AdminDashboard() {
       id: feature.properties.id,
       name: feature.properties.nama,
       category: feature.properties.kategori,
+      dusun: feature.properties.dusun,
       longitude: String(longitude),
       latitude: String(latitude),
       previewCoordinates: [longitude, latitude],
@@ -168,6 +184,7 @@ export default function AdminDashboard() {
       await updateFacility(facilityDraft.id, {
         name: facilityDraft.name,
         category: facilityDraft.category,
+        dusun: facilityDraft.dusun,
         coordinates: [longitude, latitude],
       })
     ) {
@@ -447,14 +464,48 @@ export default function AdminDashboard() {
               <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
                 <div>
                   <h2 className="text-base font-bold text-slate-900">Data fasilitas</h2>
-                  <p className="mt-1 text-xs text-slate-500">Daftar fasilitas dari data lokal</p>
+                  <p className="mt-1 text-xs text-slate-500">Cari fasilitas berdasarkan filter sebelum mengedit.</p>
                 </div>
                 <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
-                  {facilities.length} data
+                  {filteredFacilityFeatures.length} dari {facilities.length} data
                 </span>
               </div>
+              <div className="grid gap-3 border-b border-slate-100 p-4 sm:grid-cols-2 sm:px-6">
+                <label className="block text-xs font-semibold text-slate-600">
+                  Filter kategori
+                  <select
+                    value={categoryFilter}
+                    onChange={(event) => setCategoryFilter(event.target.value)}
+                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                  >
+                    <option value="">Semua kategori</option>
+                    {categoryOptions.map((category) => (
+                      <option key={category} value={category}>
+                        {getCategoryLabel(category)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block text-xs font-semibold text-slate-600">
+                  Filter dusun
+                  <select
+                    value={dusunFilter}
+                    onChange={(event) => setDusunFilter(event.target.value)}
+                    className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                  >
+                    <option value="">Semua dusun</option>
+                    {dusunOptions.map((dusun) => (
+                      <option key={dusun} value={dusun}>{dusun}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
               <div className="space-y-3 p-3 md:hidden">
-                {spatialData.facilities.features.map((feature) => {
+                {filteredFacilityFeatures.length === 0 ? (
+                  <p className="rounded-xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+                    Tidak ada fasilitas yang cocok dengan filter.
+                  </p>
+                ) : filteredFacilityFeatures.map((feature) => {
                   const facility = feature.properties;
                   const [longitude, latitude] = feature.geometry.coordinates;
 
@@ -511,7 +562,13 @@ export default function AdminDashboard() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {spatialData.facilities.features.map((feature) => {
+                    {filteredFacilityFeatures.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="px-6 py-10 text-center text-sm text-slate-500">
+                          Tidak ada fasilitas yang cocok dengan filter.
+                        </td>
+                      </tr>
+                    ) : filteredFacilityFeatures.map((feature) => {
                       const facility = feature.properties;
                       const [longitude, latitude] = feature.geometry.coordinates;
 
@@ -791,7 +848,7 @@ export default function AdminDashboard() {
                   Edit fasilitas
                 </h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  Ubah nama, kategori, dan lokasi fasilitas.
+                  Ubah nama, kategori, dusun, dan lokasi fasilitas.
                 </p>
               </div>
               <button
@@ -843,6 +900,25 @@ export default function AdminDashboard() {
                     <option key={category} value={category}>
                       {getCategoryLabel(category)}
                     </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block text-sm font-semibold text-slate-700">
+                Dusun
+                <select
+                  required
+                  value={facilityDraft.dusun}
+                  onChange={(event) => {
+                    setFacilityDraft((current) =>
+                      current ? { ...current, dusun: event.target.value } : current,
+                    );
+                    setValidationError(null);
+                  }}
+                  className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-normal text-slate-900 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                >
+                  {dusunOptions.map((dusun) => (
+                    <option key={dusun} value={dusun}>{dusun}</option>
                   ))}
                 </select>
               </label>

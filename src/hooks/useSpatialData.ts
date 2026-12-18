@@ -16,6 +16,7 @@ type Coordinates = [number, number];
 type FacilityUpdate = {
   name: string;
   category: string;
+  dusun: string;
   coordinates: Coordinates;
 };
 type BoundaryUpdate = {
@@ -182,8 +183,8 @@ export function useSpatialData(options: { importLegacyData?: boolean } = {}) {
         setError("Tunggu data spasial selesai dimuat sebelum menyimpan.");
         return false;
       }
-      if (!update.name.trim() || !update.category.trim()) {
-        setError("Nama fasilitas dan kategori wajib diisi.");
+      if (!update.name.trim() || !update.category.trim() || !update.dusun.trim()) {
+        setError("Nama fasilitas, kategori, dan dusun wajib diisi.");
         return false;
       }
 
@@ -207,6 +208,7 @@ export function useSpatialData(options: { importLegacyData?: boolean } = {}) {
                     ...feature.properties,
                     nama: update.name.trim(),
                     kategori: update.category.trim(),
+                    dusun: update.dusun.trim(),
                   },
                   geometry: {
                     type: "Point",
