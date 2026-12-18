@@ -14,10 +14,24 @@ export default function Home() {
   const [terpilih, setTerpilih] = useState<Fasilitas | null>(null);
   const [pencarian, setPencarian] = useState("");
   const [kategoriAktif, setKategoriAktif] = useState<string | null>(null);
+  const [dusunAktif, setDusunAktif] = useState<string | null>(null);
   const [tampilkanBatas, setTampilkanBatas] = useState(true);
   const [tampilkanFasilitas, setTampilkanFasilitas] = useState(true);
   const fasilitasList = spatialData.facilities.features.map(
     (feature) => feature.properties,
+  );
+  const dusunList = [
+    ...new Set([
+      ...spatialData.boundaries.features.map((feature) => feature.properties.nama),
+      ...fasilitasList
+        .map((item) => item.dusun)
+        .filter((dusun) => dusun !== "Belum diverifikasi"),
+    ]),
+  ];
+  const fasilitasTerfilter = fasilitasList.filter(
+    (item) =>
+      (dusunAktif === null || item.dusun === dusunAktif) &&
+      (kategoriAktif === null || item.kategori === kategoriAktif),
   );
   const kategoriList = [
     ...new Set([
@@ -27,12 +41,18 @@ export default function Home() {
   ];
   const layerPanelProps = {
     activeCategory: kategoriAktif,
+    activeDusun: dusunAktif,
     categories: kategoriList.map((value) => ({
       value,
       label: getCategoryLabel(value),
       count: fasilitasList.filter((item) => item.kategori === value).length,
     })),
+    dusuns: dusunList.map((value) => ({
+      value,
+      count: fasilitasList.filter((item) => item.dusun === value).length,
+    })),
     onCategoryChange: ubahKategori,
+    onDusunChange: ubahDusun,
     onToggleBoundaries: setTampilkanBatas,
     onToggleFacilities: ubahLapisanFasilitas,
     showBoundaries: tampilkanBatas,
@@ -42,6 +62,9 @@ export default function Home() {
   function pilihFasilitas(fasilitas: Fasilitas) {
     setTerpilih(fasilitas);
     setKategoriAktif(fasilitas.kategori);
+    setDusunAktif(
+      fasilitas.dusun !== "Belum diverifikasi" ? fasilitas.dusun : null,
+    );
     setTampilkanFasilitas(true);
     setPencarian("");
   }
@@ -49,6 +72,13 @@ export default function Home() {
   function ubahKategori(kategori: string | null) {
     setKategoriAktif(kategori);
     if (kategori && terpilih?.kategori !== kategori) {
+      setTerpilih(null);
+    }
+  }
+
+  function ubahDusun(dusun: string | null) {
+    setDusunAktif(dusun);
+    if (dusun && terpilih?.dusun !== dusun) {
       setTerpilih(null);
     }
   }
@@ -67,6 +97,7 @@ export default function Home() {
         focusFacilityId={terpilih?.id ?? null}
         onSelect={setTerpilih}
         selectedId={terpilih?.id ?? null}
+        activeDusun={dusunAktif}
         showBoundaries={tampilkanBatas}
         showFacilities={tampilkanFasilitas}
       />
@@ -117,7 +148,7 @@ export default function Home() {
 
       <aside className="absolute bottom-3 left-3 z-10 flex items-center gap-3 rounded-2xl border border-white/80 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur sm:bottom-6 sm:left-6 sm:gap-4 sm:px-4 sm:py-3">
         <div>
-          <p className="text-lg font-bold leading-none text-slate-900">{fasilitasList.length}</p>
+          <p className="text-lg font-bold leading-none text-slate-900">{fasilitasTerfilter.length}</p>
           <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Fasilitas</p>
         </div>
         <span aria-hidden="true" className="h-8 w-px bg-slate-200" />

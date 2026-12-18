@@ -4,24 +4,35 @@ type CategoryOption = {
   count: number;
 };
 
+type DusunOption = {
+  value: string;
+  count: number;
+};
+
 type Props = {
   showBoundaries: boolean;
   showFacilities: boolean;
   activeCategory: string | null;
+  activeDusun: string | null;
   categories: CategoryOption[];
+  dusuns: DusunOption[];
   onToggleBoundaries: (visible: boolean) => void;
   onToggleFacilities: (visible: boolean) => void;
   onCategoryChange: (category: string | null) => void;
+  onDusunChange: (dusun: string | null) => void;
 };
 
 export default function LayerPanel({
   showBoundaries,
   showFacilities,
   activeCategory,
+  activeDusun,
   categories,
+  dusuns,
   onToggleBoundaries,
   onToggleFacilities,
   onCategoryChange,
+  onDusunChange,
 }: Props) {
   const controls = (
     <>
@@ -53,6 +64,43 @@ export default function LayerPanel({
       </div>
 
       <div className="pt-3">
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Filter dusun</p>
+        <div className="flex max-h-28 flex-wrap gap-2 overflow-y-auto pr-1">
+          <button
+            type="button"
+            aria-pressed={activeDusun === null}
+            onClick={() => onDusunChange(null)}
+            className={`min-h-9 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+              activeDusun === null
+                ? "bg-slate-900 text-white shadow-sm"
+                : "border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
+            }`}
+          >
+            Semua dusun
+            <span className="ml-1.5 opacity-70">{dusuns.reduce((total, dusun) => total + dusun.count, 0)}</span>
+          </button>
+          {dusuns.map((dusun) => (
+            <button
+              key={dusun.value}
+              type="button"
+              aria-pressed={activeDusun === dusun.value}
+              onClick={() =>
+                onDusunChange(activeDusun === dusun.value ? null : dusun.value)
+              }
+              className={`min-h-9 rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                activeDusun === dusun.value
+                  ? "bg-slate-900 text-white shadow-sm"
+                  : "border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:bg-emerald-50"
+              }`}
+            >
+              {dusun.value}
+              <span className="ml-1.5 opacity-70">{dusun.count}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="pt-4">
         <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Kategori fasilitas</p>
         <div className="flex flex-wrap gap-2">
           <button
@@ -102,9 +150,11 @@ export default function LayerPanel({
           <span className="min-w-0">
             <span className="block text-sm font-bold text-slate-900">Filter peta</span>
             <span className="mt-0.5 block truncate text-xs text-slate-500">
-              {activeCategory
-                ? categories.find((category) => category.value === activeCategory)?.label
-                : `${categories.length} kategori · lapisan peta`}
+              {activeDusun
+                ? `${activeDusun} · ${dusuns.find((dusun) => dusun.value === activeDusun)?.count ?? 0} fasilitas`
+                : activeCategory
+                  ? categories.find((category) => category.value === activeCategory)?.label
+                  : `${categories.length} kategori · lapisan peta`}
             </span>
           </span>
           <svg

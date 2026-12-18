@@ -31,6 +31,7 @@ type Props = {
   selectedId: number | null;
   focusFacilityId: number | null;
   activeCategory: string | null;
+  activeDusun: string | null;
   showBoundaries: boolean;
   showFacilities: boolean;
 };
@@ -42,6 +43,7 @@ export default function MapView({
   selectedId,
   focusFacilityId,
   activeCategory,
+  activeDusun,
   showBoundaries,
   showFacilities,
 }: Props) {
@@ -56,7 +58,10 @@ export default function MapView({
       }),
       { longitude: 0, latitude: 0 },
     );
-    return { name: feature.properties.nama, ...center };
+    const count = facilityData.features.filter(
+      (item) => item.properties.dusun === feature.properties.nama,
+    ).length;
+    return { name: feature.properties.nama, count, ...center };
   });
 
   useEffect(() => {
@@ -104,6 +109,15 @@ export default function MapView({
           layout={{ visibility: showBoundaries ? "visible" : "none" }}
           paint={{ "line-color": "#047857", "line-width": 2 }}
         />
+        {activeDusun && (
+          <Layer
+            id="batas-dusun-aktif"
+            type="fill"
+            filter={["==", ["get", "nama"], activeDusun]}
+            layout={{ visibility: showBoundaries ? "visible" : "none" }}
+            paint={{ "fill-color": "#f59e0b", "fill-opacity": 0.28 }}
+          />
+        )}
       </Source>
 
       <Source id="fasilitas" type="geojson" data={facilityData as GeoJSON.FeatureCollection}>
@@ -111,9 +125,17 @@ export default function MapView({
           id="fasilitas-titik"
           type="circle"
           filter={
-            activeCategory
-              ? ["==", ["get", "kategori"], activeCategory]
-              : ["all"]
+            activeCategory && activeDusun
+              ? [
+                  "all",
+                  ["==", ["get", "kategori"], activeCategory],
+                  ["==", ["get", "dusun"], activeDusun],
+                ]
+              : activeCategory
+                ? ["==", ["get", "kategori"], activeCategory]
+                : activeDusun
+                  ? ["==", ["get", "dusun"], activeDusun]
+                  : ["all"]
           }
           paint={{
             "circle-radius": [
@@ -142,8 +164,17 @@ export default function MapView({
           latitude={label.latitude}
           anchor="center"
         >
-          <span className="pointer-events-none whitespace-nowrap rounded-lg border border-emerald-900/10 bg-white/85 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-emerald-950 shadow-sm backdrop-blur">
-            {label.name}
+          <span className={`pointer-events-none flex items-center gap-1 whitespace-nowrap rounded-lg border px-2 py-1 text-[10px] font-bold uppercase tracking-wide shadow-sm backdrop-blur ${
+            activeDusun === label.name
+              ? "border-amber-600/30 bg-amber-400 text-slate-950"
+              : "border-emerald-900/10 bg-white/90 text-emerald-950"
+          }`}>
+            <span>{label.name}</span>
+            {label.count > 0 && (
+              <span className="flex size-5 items-center justify-center rounded-full bg-slate-900 text-[9px] text-white">
+                {label.count}
+              </span>
+            )}
           </span>
         </Marker>
       ))}
