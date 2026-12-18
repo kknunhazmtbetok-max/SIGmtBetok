@@ -16,6 +16,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -181,15 +182,26 @@ export default function AuthForm({ mode }: AuthFormProps) {
             </label>
             <label className="block text-sm font-medium text-slate-700">
               Kata sandi
-              <input
-                autoComplete={isSignUp ? "new-password" : "current-password"}
-                type="password"
-                minLength={8}
-                required
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                className="mt-1.5 h-11 w-full rounded-xl border border-slate-200 px-3 outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
-              />
+              <span className="relative mt-1.5 block">
+                <input
+                  autoComplete={isSignUp ? "new-password" : "current-password"}
+                  type={showPassword ? "text" : "password"}
+                  minLength={8}
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className="h-11 w-full rounded-xl border border-slate-200 px-3 pr-20 outline-none focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  className="absolute inset-y-0 right-3 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
+                >
+                  {showPassword ? "Sembunyikan" : "Tampilkan"}
+                </button>
+              </span>
             </label>
 
             {notice && <p className="text-sm text-emerald-700">{notice}</p>}
