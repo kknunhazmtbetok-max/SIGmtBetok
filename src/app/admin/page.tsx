@@ -266,6 +266,16 @@ export default function AdminDashboard() {
             </svg>
             Peta publik
           </Link>
+          <Link
+            href="/admin/pengguna"
+            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-emerald-100/70 transition hover:bg-white/5 hover:text-white"
+          >
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="size-5">
+              <circle cx="7" cy="6" r="3" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M2 17v-1a5 5 0 0 1 10 0v1H2ZM14 8a2.5 2.5 0 1 0 0-5M14 12h1a3 3 0 0 1 3 3v2h-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+            Persetujuan pengguna
+          </Link>
         </nav>
 
         <div className="border-t border-white/10 p-4">
@@ -285,6 +295,12 @@ export default function AdminDashboard() {
             <h1 className="mt-0.5 text-base font-bold tracking-tight text-slate-900 sm:text-lg">Dashboard</h1>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <Link
+              href="/admin/pengguna"
+              className="inline-flex min-h-10 items-center rounded-xl px-2.5 py-2 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-50 sm:px-3 sm:text-sm"
+            >
+              Pengguna
+            </Link>
             <Link
               href="/"
               className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-[11px] font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-800 sm:px-4 sm:text-sm"

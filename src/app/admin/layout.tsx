@@ -6,7 +6,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import SignOutButton from "@/components/auth/SignOutButton";
 import { getAuthServer } from "@/lib/auth/server";
-import { isAdminEmail } from "@/lib/auth/admin";
+import { isRootAdminUserId } from "@/lib/auth/admin";
+import { ensureUserApproval } from "@/lib/auth/approval";
 
 export const metadata: Metadata = {
   title: "Dashboard Admin | SIG Desa Montong Betok",
@@ -39,16 +40,28 @@ async function AdminAccessGate({ children }: Readonly<{ children: ReactNode }>) 
   if (!session?.user) {
     redirect("/auth/sign-in?redirectTo=%2Fadmin");
   }
-  if (!isAdminEmail(session.user.email, session.user.emailVerified)) {
+  const approvalStatus = isRootAdminUserId(session.user.id)
+    ? "approved"
+    : await ensureUserApproval({
+        id: session.user.id,
+        email: session.user.email,
+        name: session.user.name,
+      });
+
+  if (approvalStatus !== "approved") {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10 text-slate-900">
         <section className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <p className="text-sm font-semibold text-emerald-700">SIG Desa Montong Betok</p>
-          <h1 className="mt-3 text-2xl font-bold">Akses admin belum tersedia</h1>
+          <h1 className="mt-3 text-2xl font-bold">
+            {approvalStatus === "pending"
+              ? "Menunggu persetujuan"
+              : "Akses belum disetujui"}
+          </h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
-            Login berhasil, tetapi email akun ini belum terdaftar sebagai administrator.
-            Akses edit akan terbuka setelah email admin ditambahkan ke variabel{" "}
-            <code className="rounded bg-slate-100 px-1.5 py-0.5">ADMIN_EMAILS</code>.
+            {approvalStatus === "pending"
+              ? "Akun Anda sudah terdaftar. Administrator perlu menyetujui akses sebelum dashboard dapat digunakan."
+              : "Administrator belum memberikan akses dashboard kepada akun ini. Silakan hubungi administrator desa."}
           </p>
           <div className="mt-6 flex items-center justify-between gap-3">
             <Link href="/" className="text-sm font-semibold text-emerald-700 hover:text-emerald-800">

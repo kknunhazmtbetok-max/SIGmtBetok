@@ -11,8 +11,9 @@ Data spasial disimpan di Neon Postgres; hanya admin yang terdaftar yang dapat me
    - `DATABASE_URL`: pooled connection string Neon (host memuat `-pooler`).
    - `NEON_AUTH_BASE_URL`: Auth URL dari pengaturan Neon Auth proyek.
    - `NEON_AUTH_COOKIE_SECRET`: nilai acak minimal 32 karakter.
-   - `ADMIN_EMAILS`: email admin, dipisahkan koma jika lebih dari satu. Kosong berarti dashboard tetap terkunci.
-4. Jalankan `npm run dev`, lalu buka `/auth/sign-up` untuk membuat akun atau `/auth/sign-in` untuk login. Pendaftaran meminta kode OTP verifikasi email.
+   - `ADMIN_USER_ID`: ID akun Neon Auth administrator utama. Buat akun dahulu, ambil ID dari dashboard Neon Auth, lalu isi variabel ini sebelum membuka dashboard.
+4. Di pengaturan Neon Auth pada branch yang digunakan, nonaktifkan **Verify email at signup** agar pendaftaran tidak meminta kode email.
+5. Jalankan `npm run dev`, buka `/auth/sign-up` untuk membuat akun administrator utama, lalu salin ID akun dari dashboard Neon Auth ke `ADMIN_USER_ID` dan mulai ulang aplikasi. Pengguna lain dapat mendaftar dan login, tetapi dashboard tetap terkunci sampai disetujui administrator.
 
 Untuk mengisi connection string tanpa menaruhnya di kode, login ulang ke CLI Neon lalu jalankan dari folder proyek:
 
@@ -22,12 +23,12 @@ neon link --org-id org-lingering-paper-04571434 --project-id delicate-frog-88954
 neon deploy
 ```
 
-Skema database ada di `db/migrations/001_create_spatial_data.sql`. Baris data awal dibuat otomatis dari data SIG yang ada. Jika browser memiliki data `localStorage` versi sebelumnya, dashboard admin akan mengimpornya satu kali saat database masih berisi data awal.
+Skema database ada di `db/migrations/`. Jalankan `neon deploy` untuk menerapkan migrasi, termasuk tabel persetujuan pengguna. Baris data spasial awal dibuat otomatis dari data SIG yang ada. Jika browser memiliki data `localStorage` versi sebelumnya, dashboard admin akan mengimpornya satu kali saat database masih berisi data awal.
 
 ## Deploy ke Vercel
 
 - `vercel.json` mengarahkan Functions ke region Singapore (`sin1`), dekat dengan Neon `aws-ap-southeast-1`.
-- Tambahkan `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, dan `ADMIN_EMAILS` ke Environment Variables Vercel. Jangan commit `.env.local` atau connection string.
+- Tambahkan `DATABASE_URL`, `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, dan `ADMIN_USER_ID` ke Environment Variables Vercel. Jangan commit `.env.local` atau connection string.
 - Tambahkan origin lokal dan URL deploy Vercel ke trusted domains di Neon Auth. URL produksi belum tersedia saat konfigurasi dibuat.
-- Isi `ADMIN_EMAILS` dengan email akun Neon Auth yang berhak mengedit. Tanpa nilai ini, halaman admin dan endpoint penulisan tetap tertutup.
+- Isi `ADMIN_USER_ID` dengan ID Neon Auth administrator utama. Pengguna lain bisa mendaftar tanpa OTP; setelah disetujui, mereka mendapat akses administrator penuh, termasuk menyetujui/menolak pengguna lain. ID digunakan agar akun publik tidak bisa mengaku sebagai administrator hanya dengan mendaftarkan alamat email yang sama.
 - Shared email sender Neon cocok untuk pengujian; siapkan SMTP khusus sebelum penggunaan produksi.

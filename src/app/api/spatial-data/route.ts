@@ -1,5 +1,5 @@
 import { getAuthServer } from "@/lib/auth/server";
-import { isAdminEmail } from "@/lib/auth/admin";
+import { isAdminUser } from "@/lib/auth/approval";
 import {
   DEFAULT_SPATIAL_DATA,
   isSpatialData,
@@ -86,7 +86,7 @@ export async function PUT(request: Request) {
     if (!session?.user) {
       return Response.json({ error: "Silakan login untuk mengubah data." }, { status: 401 });
     }
-    if (!isAdminEmail(session.user.email, session.user.emailVerified)) {
+    if (!(await isAdminUser(session.user))) {
       return Response.json(
         { error: "Akun ini belum diberi izin administrator." },
         { status: 403 },
