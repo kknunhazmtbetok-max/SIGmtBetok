@@ -4,8 +4,13 @@ import {
   DEFAULT_SPATIAL_DATA,
   isSpatialData,
   normalizeSpatialData,
+  untukDisimpan,
+  type BoundaryCollection,
+  type SpatialData,
+  type StoredSpatialData,
 } from "@/lib/facilities";
 import { getDatabasePool } from "@/lib/db";
+import { isBatasResmi } from "@/lib/sinkron";
 
 type SpatialDataRow = {
   data: unknown;
@@ -13,7 +18,7 @@ type SpatialDataRow = {
 };
 
 type ValidatedSpatialDataRow = {
-  data: ReturnType<typeof normalizeSpatialData>;
+  data: SpatialData;
   updated_by: string | null;
 };
 
@@ -23,13 +28,38 @@ function databaseError(error: unknown, fallback: string): string {
     : fallback;
 }
 
+async function denganBatasResmi(value: StoredSpatialData): Promise<SpatialData> {
+  const { rows } = await getDatabasePool().query<{ tingkat: string; feature: unknown }>(
+    `SELECT tingkat, jsonb_build_object('type', 'Feature', 'properties', properties, 'geometry', geometry) AS feature
+     FROM sig_wilayah
+     WHERE tingkat IN ('dusun', 'sls')
+     ORDER BY kode`,
+  );
+  const ambil = (tingkat: string) =>
+    rows.filter((row) => row.tingkat === tingkat).map((row) => row.feature);
+  const sls = ambil("sls");
+  return normalizeSpatialData({
+    ...value,
+    boundaries: {
+      type: "FeatureCollection",
+      features: [
+        ...(ambil("dusun") as BoundaryCollection["features"]),
+        ...value.boundaries.features.filter((feature) => !isBatasResmi(feature)),
+      ],
+    },
+    sls: sls.length > 0
+      ? { type: "FeatureCollection", features: sls as SpatialData["sls"]["features"] }
+      : undefined,
+  });
+}
+
 async function ensureSpatialData(): Promise<ValidatedSpatialDataRow> {
   const pool = getDatabasePool();
   await pool.query(
     `INSERT INTO sig_spatial_data (singleton, data)
      VALUES (true, $1::jsonb)
      ON CONFLICT (singleton) DO NOTHING`,
-    [JSON.stringify(DEFAULT_SPATIAL_DATA)],
+    [JSON.stringify(untukDisimpan(DEFAULT_SPATIAL_DATA))],
   );
 
   const result = await pool.query<SpatialDataRow>(
@@ -44,7 +74,7 @@ async function ensureSpatialData(): Promise<ValidatedSpatialDataRow> {
   }
 
   return {
-    data: normalizeSpatialData(data),
+    data: await denganBatasResmi(data),
     updated_by: row.updated_by,
   };
 }
@@ -103,7 +133,7 @@ export async function PUT(request: Request) {
       return Response.json({ error: "Bentuk data spasial tidak valid." }, { status: 400 });
     }
 
-    const spatialData = normalizeSpatialData(payload);
+    const spatialData = untukDisimpan(await denganBatasResmi(payload));
     await ensureSpatialData();
     const result = await getDatabasePool().query<{ data: unknown }>(
       `UPDATE sig_spatial_data
@@ -118,7 +148,7 @@ export async function PUT(request: Request) {
     }
 
     return Response.json(
-      { data: normalizeSpatialData(savedData) },
+      { data: await denganBatasResmi(savedData) },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {

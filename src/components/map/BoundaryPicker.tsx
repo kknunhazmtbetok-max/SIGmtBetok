@@ -81,19 +81,17 @@ export default function BoundaryPicker({
         ? boundaries.features
         : boundaries.features.filter((_, index) => index !== boundaryIndex),
   };
+  const holes =
+    selectedBoundary?.geometry.type === "Polygon"
+      ? selectedBoundary.geometry.coordinates.slice(1)
+      : [];
   const selectedData: BoundaryCollection = {
     type: "FeatureCollection",
     features: selectedBoundary
       ? [
           {
             ...selectedBoundary,
-            geometry: {
-              ...selectedBoundary.geometry,
-              coordinates: [
-                outerRing,
-                ...selectedBoundary.geometry.coordinates.slice(1),
-              ],
-            },
+            geometry: { type: "Polygon", coordinates: [outerRing, ...holes] },
           },
         ]
       : mode === "create" && vertices.length >= 3

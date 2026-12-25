@@ -7,6 +7,7 @@ import LocationPicker from "@/components/map/LocationPicker";
 import SignOutButton from "@/components/auth/SignOutButton";
 import { useSpatialData } from "@/hooks/useSpatialData";
 import { getCategoryLabel } from "@/lib/constants";
+import { isBatasResmi } from "@/lib/sinkron";
 import type { SpatialData } from "@/lib/facilities";
 
 type FacilityDraft = {
@@ -32,6 +33,11 @@ const categoryColors: Record<string, string> = {
   kesehatan: "bg-rose-50 text-rose-700 ring-rose-600/15",
   pendidikan: "bg-violet-50 text-violet-700 ring-violet-600/15",
 };
+
+function jumlahTitik({ geometry }: SpatialData["boundaries"]["features"][number]): number {
+  const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+  return polygons.reduce((total, rings) => total + Math.max(0, rings[0].length - 1), 0);
+}
 
 export default function AdminDashboard() {
   const {
@@ -107,7 +113,7 @@ export default function AdminDashboard() {
 
   function editBoundary(index: number) {
     const feature = spatialData.boundaries.features[index];
-    if (!feature) return;
+    if (!feature || isBatasResmi(feature) || feature.geometry.type !== "Polygon") return;
 
     setBoundaryDraft({
       index,
@@ -759,10 +765,10 @@ export default function AdminDashboard() {
               <div>
                 <h2 className="text-base font-bold text-slate-900">Batas wilayah dan nama dusun</h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  Tambah dusun baru atau ubah nama dan bentuk batasnya di peta.
+                  Batas dusun resmi mengikuti data SLS BPS. Anda dapat menambah wilayah sendiri dan mengubahnya.
                 </p>
                 <p className="mt-2 max-w-2xl rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
-                  Semua poligon saat ini adalah perkiraan dan bukan batas resmi. Delapan nama mengacu pada daftar Pemkab Lombok Timur; nama lainnya berasal dari sumber tambahan atau konfirmasi pengguna. Verifikasi bentuk dan nama sebelum digunakan sebagai data resmi.
+                  Batas BPS Wilkerstat 2025 adalah batas statistik, bukan penetapan batas administrasi. Konfirmasi ke pemerintah desa sebelum dipakai untuk urusan hukum atau lahan.
                 </p>
               </div>
               <div className="flex shrink-0 items-center justify-between gap-2 sm:justify-start">
@@ -788,15 +794,15 @@ export default function AdminDashboard() {
                   )}
                   <div className="mt-3 flex items-center justify-between gap-3">
                     <span className="text-xs text-slate-600">
-                      {Math.max(0, feature.geometry.coordinates[0].length - 1)} titik batas
+                      {jumlahTitik(feature)} titik batas
                     </span>
                     <button
                       type="button"
-                      disabled={!ready || saving}
+                      disabled={!ready || saving || isBatasResmi(feature)}
                       onClick={() => editBoundary(index)}
                       className="min-h-10 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      Edit batas
+                      {isBatasResmi(feature) ? "Batas resmi" : "Edit batas"}
                     </button>
                   </div>
                 </article>
@@ -823,16 +829,16 @@ export default function AdminDashboard() {
                         )}
                       </th>
                       <td className="px-4 py-4 text-slate-600">
-                        {Math.max(0, feature.geometry.coordinates[0].length - 1)} titik
+                        {jumlahTitik(feature)} titik
                       </td>
                       <td className="px-4 py-4">
                         <button
                           type="button"
-                          disabled={!ready || saving}
+                          disabled={!ready || saving || isBatasResmi(feature)}
                           onClick={() => editBoundary(index)}
                           className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          Edit batas
+                          {isBatasResmi(feature) ? "Batas resmi" : "Edit batas"}
                         </button>
                       </td>
                     </tr>
@@ -937,6 +943,9 @@ export default function AdminDashboard() {
                     <option key={dusun} value={dusun}>{dusun}</option>
                   ))}
                 </select>
+                <span className="mt-1 block text-xs font-normal text-slate-500">
+                  Mengikuti lokasi titik. Pilihan ini hanya dipakai bila titik di luar semua dusun.
+                </span>
               </label>
 
               <LocationPicker

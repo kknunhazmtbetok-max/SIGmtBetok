@@ -1,177 +1,173 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import MapView from "@/components/map/MapView";
+import MapView, { type Layers } from "@/components/map/MapView";
 import DetailCard from "@/components/map/DetailCard";
 import LayerPanel from "@/components/map/LayerPanel";
 import SearchBox from "@/components/map/SearchBox";
+import JalurWilayah from "@/components/map/JalurWilayah";
+import WilayahCard from "@/components/map/WilayahCard";
 import { getCategoryLabel } from "@/lib/constants";
 import { useSpatialData } from "@/hooks/useSpatialData";
+import { BELUM_DIVERIFIKASI } from "@/lib/sinkron";
 import type { Fasilitas } from "@/lib/types";
+import { jumlahRt, luasHa, type SlsProperties } from "@/lib/wilayah";
 
 export default function Home() {
   const { spatialData, error: dataError } = useSpatialData();
   const [terpilih, setTerpilih] = useState<Fasilitas | null>(null);
+  const [slsTerpilih, setSlsTerpilih] = useState<SlsProperties | null>(null);
   const [pencarian, setPencarian] = useState("");
   const [kategoriAktif, setKategoriAktif] = useState<string | null>(null);
   const [dusunAktif, setDusunAktif] = useState<string | null>(null);
-  const [tampilkanBatas, setTampilkanBatas] = useState(true);
-  const [tampilkanFasilitas, setTampilkanFasilitas] = useState(true);
-  const fasilitasList = spatialData.facilities.features.map(
-    (feature) => feature.properties,
-  );
+  const [lapisan, setLapisan] = useState<Layers>({ dusun: true, sls: true, fasilitas: true });
+  const [satelit, setSatelit] = useState(false);
+
+  const { sls } = spatialData;
+  const slsList = sls.features.map((feature) => feature.properties);
+  const fasilitasList = spatialData.facilities.features.map((feature) => feature.properties);
   const dusunList = [
     ...new Set([
       ...spatialData.boundaries.features.map((feature) => feature.properties.nama),
-      ...fasilitasList
-        .map((item) => item.dusun)
-        .filter((dusun) => dusun !== "Belum diverifikasi"),
+      ...fasilitasList.map((item) => item.dusun).filter((dusun) => dusun !== BELUM_DIVERIFIKASI),
     ]),
   ];
-  const fasilitasTerfilter = fasilitasList.filter(
-    (item) =>
-      (dusunAktif === null || item.dusun === dusunAktif) &&
-      (kategoriAktif === null || item.kategori === kategoriAktif),
-  );
   const kategoriList = [
-    ...new Set([
-      ...spatialData.categories,
-      ...fasilitasList.map((item) => item.kategori),
-    ]),
+    ...new Set([...spatialData.categories, ...fasilitasList.map((item) => item.kategori)]),
   ];
-  const layerPanelProps = {
-    activeCategory: kategoriAktif,
-    activeDusun: dusunAktif,
-    categories: kategoriList.map((value) => ({
-      value,
-      label: getCategoryLabel(value),
-      count: fasilitasList.filter((item) => item.kategori === value).length,
-    })),
-    dusuns: dusunList.map((value) => ({
-      value,
-      count: fasilitasList.filter((item) => item.dusun === value).length,
-    })),
-    onCategoryChange: ubahKategori,
-    onDusunChange: ubahDusun,
-    onToggleBoundaries: setTampilkanBatas,
-    onToggleFacilities: ubahLapisanFasilitas,
-    showBoundaries: tampilkanBatas,
-    showFacilities: tampilkanFasilitas,
-  };
 
-  function pilihFasilitas(fasilitas: Fasilitas) {
+  function pilihFasilitas(fasilitas: Fasilitas | null) {
     setTerpilih(fasilitas);
-    setKategoriAktif(fasilitas.kategori);
-    setDusunAktif(
-      fasilitas.dusun !== "Belum diverifikasi" ? fasilitas.dusun : null,
-    );
-    setTampilkanFasilitas(true);
+    setSlsTerpilih(null);
+    setPencarian("");
+    if (!fasilitas) return;
+    // Filter yang akan menyembunyikan fasilitas terpilih dilepas.
+    if (kategoriAktif !== fasilitas.kategori) setKategoriAktif(null);
+    if (dusunAktif !== fasilitas.dusun) setDusunAktif(null);
+    setLapisan((current) => ({ ...current, fasilitas: true }));
+  }
+
+  // Satu jalur fokus: desa -> dusun -> RT.
+  function fokuskan(dusun: string | null, rt: SlsProperties | null) {
+    setDusunAktif(dusun);
+    setSlsTerpilih(rt);
+    setTerpilih(null);
     setPencarian("");
   }
 
-  function ubahKategori(kategori: string | null) {
-    setKategoriAktif(kategori);
-    if (kategori && terpilih?.kategori !== kategori) {
-      setTerpilih(null);
-    }
+  const pilihSls = (rt: SlsProperties) => fokuskan(rt.dusun || null, rt);
+
+  // Tekan pertama membuka dusunnya, tekan berikutnya memilih RT di dalamnya.
+  function pilihDiPeta(rt: SlsProperties) {
+    if (rt.dusun && rt.dusun !== dusunAktif) fokuskan(rt.dusun, null);
+    else pilihSls(rt);
   }
 
-  function ubahDusun(dusun: string | null) {
-    setDusunAktif(dusun);
-    if (dusun && terpilih?.dusun !== dusun) {
-      setTerpilih(null);
-    }
-  }
+  const jalur = ["Montong Betok", dusunAktif, slsTerpilih?.nama].filter((nama) => nama != null);
 
-  function ubahLapisanFasilitas(visible: boolean) {
-    setTampilkanFasilitas(visible);
-    if (!visible) setTerpilih(null);
+  function pilihTingkat(tingkat: number) {
+    fokuskan(tingkat === 0 ? null : dusunAktif, null);
   }
 
   return (
     <main className="relative h-dvh min-h-[560px] w-full overflow-hidden bg-slate-100 text-slate-900">
       <MapView
         activeCategory={kategoriAktif}
-        facilityData={spatialData.facilities}
-        boundaryData={spatialData.boundaries}
-        focusFacilityId={terpilih?.id ?? null}
-        onSelect={setTerpilih}
-        selectedId={terpilih?.id ?? null}
         activeDusun={dusunAktif}
-        showBoundaries={tampilkanBatas}
-        showFacilities={tampilkanFasilitas}
+        boundaryData={spatialData.boundaries}
+        sls={sls}
+        facilityData={spatialData.facilities}
+        layers={lapisan}
+        satellite={satelit}
+        selectedId={terpilih?.id ?? null}
+        selectedSls={slsTerpilih?.kode ?? null}
+        onSelect={pilihFasilitas}
+        onSelectWilayah={pilihDiPeta}
       />
 
-      <header className="absolute inset-x-0 top-0 z-20 flex h-[68px] items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 shadow-sm backdrop-blur sm:px-6">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-sm">
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-6">
-              <path d="M3 6.5 8.5 4l7 2.5L21 4v13.5L15.5 20l-7-2.5L3 20V6.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-              <path d="M8.5 4v13.5M15.5 6.5V20" stroke="currentColor" strokeWidth="1.7" />
-              <circle cx="12" cy="11" r="1.5" fill="currentColor" />
-            </svg>
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-700">
-              Sistem Informasi Geografis
-            </p>
-            <h1 className="truncate text-sm font-bold text-slate-900 sm:text-base">
-              Desa Montong Betok
-            </h1>
-          </div>
+      <header className="absolute inset-x-0 top-0 z-20 flex h-[68px] items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 shadow-sm backdrop-blur sm:px-6">
+        <div className="min-w-0">
+          <h1 className="truncate text-base font-bold text-slate-900">Desa Montong Betok</h1>
+          <p className="truncate text-xs text-slate-500">Kec. Montong Gading, Lombok Timur</p>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="hidden items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 sm:flex">
-            <span className="size-2 rounded-full bg-emerald-500" />
-            Peta publik
-          </div>
-        </div>
+        <dl className="hidden gap-6 text-right md:flex">
+          {[
+            ["Dusun", new Set(slsList.map((item) => item.dusun).filter(Boolean)).size],
+            ["RT", jumlahRt(sls)],
+            ["Fasilitas", fasilitasList.length],
+            ["Luas", `± ${luasHa(sls)} ha`],
+          ].map(([label, value]) => (
+            <div key={label}>
+              <dd className="text-base font-bold leading-tight tabular-nums text-slate-900">{value}</dd>
+              <dt className="text-[11px] text-slate-500">{label}</dt>
+            </div>
+          ))}
+        </dl>
+        <Link href="/statistik" className="shrink-0 rounded-xl bg-emerald-700 px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-800">
+          Statistik
+        </Link>
       </header>
 
-      <div className="absolute left-3 right-3 top-[80px] z-10 space-y-3 sm:left-6 sm:right-auto sm:top-[84px] sm:w-80">
+      <div className="pointer-events-none absolute bottom-3 left-3 right-3 top-[80px] z-10 flex flex-col gap-3 sm:right-auto sm:w-80 [&>*]:pointer-events-auto">
         <SearchBox
+          slsList={slsList}
           facilities={fasilitasList}
           onQueryChange={setPencarian}
           onSelect={pilihFasilitas}
+          onSelectSls={pilihSls}
           query={pencarian}
         />
-        <LayerPanel {...layerPanelProps} />
+        <JalurWilayah jalur={jalur} onPilih={pilihTingkat} />
+        <LayerPanel
+          activeCategory={kategoriAktif}
+          activeDusun={dusunAktif}
+          categories={kategoriList.map((value) => ({
+            value,
+            label: getCategoryLabel(value),
+            count: fasilitasList.filter((item) => item.kategori === value).length,
+          }))}
+          dusuns={dusunList.map((value) => ({
+            value,
+            count: fasilitasList.filter((item) => item.dusun === value).length,
+            jumlahRt: slsList.filter((item) => item.dusun === value).length,
+          }))}
+          layers={lapisan}
+          satellite={satelit}
+          onCategoryChange={(kategori) => {
+            setKategoriAktif(kategori);
+            setTerpilih(null);
+          }}
+          onDusunChange={(dusun) => fokuskan(dusun, null)}
+          onLayersChange={(next) => {
+            setLapisan(next);
+            if (!next.fasilitas) setTerpilih(null);
+          }}
+          onSatelliteChange={setSatelit}
+        />
       </div>
 
-      {terpilih && (
-        <div className="absolute inset-x-3 top-[80px] z-10 sm:inset-x-auto sm:right-6 sm:top-[84px] sm:w-80">
-          <div className="max-h-[calc(100dvh-96px)] overflow-y-auto overscroll-contain">
+      {(terpilih || jalur.length > 1) && (
+        <div className="absolute inset-x-3 bottom-3 z-20 max-h-[55dvh] overflow-y-auto overscroll-contain sm:bottom-auto sm:left-auto sm:right-6 sm:top-[84px] sm:max-h-[calc(100dvh-96px)] sm:w-80">
+          {terpilih ? (
             <DetailCard facility={terpilih} onClose={() => setTerpilih(null)} />
-          </div>
-        </div>
-      )}
-
-      <aside className="absolute bottom-3 left-3 z-10 flex items-center gap-3 rounded-2xl border border-white/80 bg-white/95 px-3 py-2.5 shadow-lg backdrop-blur sm:bottom-6 sm:left-6 sm:gap-4 sm:px-4 sm:py-3">
-        <div>
-          <p className="text-lg font-bold leading-none text-slate-900">{fasilitasTerfilter.length}</p>
-          <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Fasilitas</p>
-        </div>
-        <span aria-hidden="true" className="h-8 w-px bg-slate-200" />
-        <div>
-          <p className="text-lg font-bold leading-none text-slate-900">{kategoriList.length}</p>
-          <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Kategori</p>
-        </div>
-        <p className="hidden max-w-36 border-l border-slate-200 pl-4 text-xs leading-relaxed text-slate-500 md:block">
-          Pilih penanda di peta untuk melihat informasi fasilitas.
-        </p>
-      </aside>
-
-      {!tampilkanFasilitas && (
-        <div className="absolute bottom-4 right-4 z-10 rounded-xl bg-slate-900/85 px-3 py-2 text-xs font-medium text-white shadow sm:bottom-6 sm:right-6">
-          Lapisan fasilitas sedang disembunyikan
+          ) : (
+            <WilayahCard
+              dusun={dusunAktif}
+              sls={slsTerpilih}
+              anggota={slsList
+                .filter((item) => item.dusun === dusunAktif)
+                .sort((a, b) => a.nama.localeCompare(b.nama, "id"))}
+              jumlahFasilitas={fasilitasList.filter((item) => item.dusun === dusunAktif).length}
+              onSelectSls={pilihSls}
+              onClose={() => pilihTingkat(jalur.length - 2)}
+            />
+          )}
         </div>
       )}
 
       {dataError && (
-        <div
-          role="alert"
-          className="absolute bottom-20 left-4 z-20 max-w-[calc(100vw-2rem)] rounded-xl border border-rose-200 bg-white px-4 py-3 text-xs font-medium text-rose-800 shadow-lg sm:left-6"
-        >
+        <div role="alert" className="absolute bottom-20 right-4 z-30 max-w-[calc(100vw-2rem)] rounded-xl border border-rose-200 bg-white px-4 py-3 text-xs font-medium text-rose-800 shadow-lg">
           {dataError}
         </div>
       )}

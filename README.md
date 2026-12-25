@@ -32,3 +32,19 @@ Skema database ada di `db/migrations/`. Jalankan `neon deploy` untuk menerapkan 
 - Tambahkan origin lokal dan URL deploy Vercel ke trusted domains di Neon Auth. URL produksi belum tersedia saat konfigurasi dibuat.
 - Isi `ADMIN_USER_ID` dengan ID Neon Auth administrator utama. Pengguna lain bisa mendaftar tanpa OTP; setelah disetujui, mereka mendapat akses administrator penuh, termasuk menyetujui/menolak pengguna lain. ID digunakan agar akun publik tidak bisa mengaku sebagai administrator hanya dengan mendaftarkan alamat email yang sama.
 - Shared email sender Neon cocok untuk pengujian; siapkan SMTP khusus sebelum penggunaan produksi.
+
+## Deploy ke Hostinger
+
+Aplikasi berjalan sebagai Node.js 24 (Next.js, build `npm run build`) dan dibangun ulang otomatis setiap push ke GitHub. Isi empat environment variable yang sama seperti di atas lewat hPanel, dan tambahkan alamat situs ke trusted domains Neon Auth.
+
+## Data wilayah (desa, dusun, RT/SLS)
+
+Batas berasal dari BPS Wilkerstat 2025 (`src/data/wilayah/sumber-sls-ID5203031003.geojson`). Batas dusun dan desa digabung dari SLS:
+
+```bash
+node scripts/build-wilayah.mjs
+node scripts/check-sinkron.mjs
+node --env-file=.env scripts/isi-database.mjs
+```
+
+Perintah terakhir mengisi tabel `sig_wilayah` (1 desa, 11 dusun, 37 SLS) yang dibaca API, dan aman dijalankan ulang. Dusun tiap fasilitas dihitung dari lokasi titiknya; isian admin hanya dipakai bila titik di luar semua dusun.

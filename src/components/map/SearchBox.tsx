@@ -2,19 +2,24 @@
 
 import { getCategoryLabel } from "@/lib/constants";
 import type { Fasilitas } from "@/lib/types";
+import type { SlsProperties } from "@/lib/wilayah";
 
 type Props = {
+  slsList: SlsProperties[];
   facilities: Fasilitas[];
   query: string;
   onQueryChange: (query: string) => void;
   onSelect: (facility: Fasilitas) => void;
+  onSelectSls: (sls: SlsProperties) => void;
 };
 
 export default function SearchBox({
+  slsList,
   facilities,
   query,
   onQueryChange,
   onSelect,
+  onSelectSls,
 }: Props) {
   const normalizedQuery = query.trim().toLocaleLowerCase("id");
   const results = normalizedQuery
@@ -27,11 +32,16 @@ export default function SearchBox({
         )
         .slice(0, 5)
     : [];
+  const wilayah = normalizedQuery
+    ? slsList
+        .filter((sls) => `${sls.nama} dusun ${sls.dusun}`.toLocaleLowerCase("id").includes(normalizedQuery))
+        .slice(0, 5)
+    : [];
 
   return (
     <section className="relative rounded-2xl border border-slate-200/80 bg-white p-3 shadow-xl shadow-slate-900/10">
-      <label className="mb-2 block px-1 text-xs font-semibold text-slate-700" htmlFor="cari-fasilitas">
-        Cari fasilitas atau dusun
+      <label className="sr-only px-1 text-xs font-semibold text-slate-700 sm:not-sr-only sm:mb-2 sm:block" htmlFor="cari-fasilitas">
+        Cari fasilitas, dusun, atau RT
       </label>
       <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 transition focus-within:border-emerald-500 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-500/10">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="size-5 shrink-0 text-slate-400">
@@ -42,9 +52,9 @@ export default function SearchBox({
           id="cari-fasilitas"
           type="search"
           autoComplete="off"
-          aria-label="Cari nama fasilitas, kategori, atau dusun"
+          aria-label="Cari nama fasilitas, kategori, dusun, atau RT"
           aria-controls="hasil-pencarian-fasilitas"
-          placeholder="Contoh: kantor desa"
+          placeholder="Contoh: masjid, Gading, RT 01"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           className="h-11 min-w-0 flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
@@ -68,9 +78,9 @@ export default function SearchBox({
           id="hasil-pencarian-fasilitas"
           role="listbox"
           aria-label="Hasil pencarian"
-          className="absolute inset-x-3 top-[calc(100%-0.25rem)] z-30 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+          className="absolute inset-x-3 top-[calc(100%-0.25rem)] z-30 max-h-[55dvh] overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl"
         >
-          {results.length > 0 ? (
+          {results.length + wilayah.length > 0 ? (
             results.map((facility) => (
               <button
                 key={facility.id}
@@ -99,9 +109,24 @@ export default function SearchBox({
             ))
           ) : (
             <p className="px-3 py-4 text-sm text-slate-500">
-              Fasilitas tidak ditemukan. Coba kata kunci lain.
+              Tidak ditemukan. Coba kata kunci lain.
             </p>
           )}
+          {wilayah.map((sls) => (
+            <button
+              key={sls.kode}
+              type="button"
+              role="option"
+              aria-selected="false"
+              onClick={() => onSelectSls(sls)}
+              className="block w-full border-t border-slate-100 px-3 py-2.5 text-left hover:bg-emerald-50 focus-visible:bg-emerald-50 focus-visible:outline-none"
+            >
+              <span className="block truncate text-sm font-semibold text-slate-800">{sls.nama}</span>
+              <span className="block truncate text-xs text-slate-500">
+                {sls.dusun ? `Wilayah RT · Dusun ${sls.dusun}` : "Area persawahan"}
+              </span>
+            </button>
+          ))}
         </div>
       )}
     </section>

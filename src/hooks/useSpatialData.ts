@@ -11,6 +11,7 @@ import {
   type SpatialData,
 } from "@/lib/facilities";
 import { getCategoryLabel } from "@/lib/constants";
+import { isBatasResmi } from "@/lib/sinkron";
 
 type Coordinates = [number, number];
 type FacilityUpdate = {
@@ -363,6 +364,12 @@ export function useSpatialData(options: { importLegacyData?: boolean } = {}) {
         return false;
       }
 
+      if (isBatasResmi(currentBoundary) || currentBoundary.geometry.type !== "Polygon") {
+        setError("Batas resmi BPS tidak dapat diubah.");
+        return false;
+      }
+      const polygon = currentBoundary.geometry;
+
       const updatedBoundaries: BoundaryCollection = {
         ...spatialData.boundaries,
         features: spatialData.boundaries.features.map((feature, index) =>
@@ -371,10 +378,10 @@ export function useSpatialData(options: { importLegacyData?: boolean } = {}) {
                 ...feature,
                 properties: { ...feature.properties, nama: update.name.trim() },
                 geometry: {
-                  ...feature.geometry,
+                  ...polygon,
                   coordinates: [
                     update.outerRing,
-                    ...feature.geometry.coordinates.slice(1),
+                    ...polygon.coordinates.slice(1),
                   ],
                 },
               }
