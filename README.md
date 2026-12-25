@@ -21,7 +21,7 @@ Pengguna berikutnya disetujui dari dashboard. Alternatifnya, isi `ADMIN_USER_ID`
 
 ## Deploy ke Hostinger
 
-Situs `sig.oypoint.online` berjalan sebagai Node.js 24 (Next.js, `npm run build`) dan dibangun ulang setiap push ke GitHub. `DATABASE_URL` sudah dibuat oleh Hostinger. Kunci sesi login diturunkan darinya, jadi mengganti kata sandi database membuat semua orang keluar; isi `BETTER_AUTH_SECRET` bila ingin kunci terpisah. Bila alamat situs berubah, perbarui `allowedHosts` di `src/lib/auth/server.ts`.
+Situs `sig.oypoint.online` berjalan sebagai Node.js 22 (Next.js, `npm run build`; Turbopack gagal di server Hostinger dengan Node 24) dan dibangun ulang setiap push ke GitHub. `DATABASE_URL` sudah dibuat oleh Hostinger. Kunci sesi login diturunkan darinya, jadi mengganti kata sandi database membuat semua orang keluar; isi `BETTER_AUTH_SECRET` bila ingin kunci terpisah. Bila alamat situs berubah, perbarui `allowedHosts` di `src/lib/auth/server.ts`.
 
 ## Data wilayah (desa, dusun, RT/SLS)
 
