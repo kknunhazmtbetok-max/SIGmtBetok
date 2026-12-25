@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Server build Hostinger memblokir koneksi loopback yang dipakai proses anak Turbopack.
     turbopackPluginRuntimeStrategy: "workerThreads",
+    // Server itu melaporkan 64 inti, tetapi akun dibatasi jumlah prosesnya.
+    cpus: 2,
   },
   turbopack: {
     rules: {
