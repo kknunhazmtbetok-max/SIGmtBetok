@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import SignOutButton from "@/components/auth/SignOutButton";
-import { getAuthServer } from "@/lib/auth/server";
+import { getSession } from "@/lib/auth/server";
 import { isRootAdminUserId } from "@/lib/auth/admin";
 import { ensureUserApproval } from "@/lib/auth/approval";
 
@@ -32,11 +32,7 @@ export default function AdminLayout({
 
 async function AdminAccessGate({ children }: Readonly<{ children: ReactNode }>) {
   await connection();
-  const { data: session, error } = await getAuthServer().getSession();
-  if (error) {
-    console.error("Gagal memeriksa sesi admin.", error);
-    throw new Error("Sesi admin tidak dapat diverifikasi.");
-  }
+  const session = await getSession();
   if (!session?.user) {
     redirect("/auth/sign-in?redirectTo=%2Fadmin");
   }

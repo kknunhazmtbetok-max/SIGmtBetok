@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getDatabasePool } from "@/lib/db";
+import { bacaDb, tulisDb } from "@/lib/db";
 import { isRootAdminUserId } from "@/lib/auth/admin";
 
 export type ApprovalStatus = "pending" | "approved" | "rejected";
@@ -21,6 +21,14 @@ export type UserApproval = {
   reviewedBy: string | null;
 };
 
+async function bacaStatus(userId: string): Promise<ApprovalStatus | undefined> {
+  const [row] = await bacaDb<{ status: ApprovalStatus }>(
+    "SELECT status FROM sig_user_approvals WHERE user_id = ?",
+    [userId],
+  );
+  return row?.status;
+}
+
 export async function ensureUserApproval(
   user: AuthUserIdentity,
 ): Promise<ApprovalStatus> {
@@ -29,15 +37,13 @@ export async function ensureUserApproval(
     throw new Error("Akun tidak memiliki email yang dapat digunakan.");
   }
 
-  const result = await getDatabasePool().query<{ status: ApprovalStatus }>(
-    `INSERT INTO sig_user_approvals (user_id, email, name)
-     VALUES ($1, $2, $3)
-     ON CONFLICT (user_id) DO UPDATE
-       SET email = EXCLUDED.email, name = EXCLUDED.name
-     RETURNING status`,
+  await tulisDb(
+    `INSERT INTO sig_user_approvals (user_id, email, name, created_at)
+     VALUES (?, ?, ?, UTC_TIMESTAMP())
+     ON DUPLICATE KEY UPDATE email = VALUES(email), name = VALUES(name)`,
     [user.id, user.email.trim().toLocaleLowerCase("en-US"), user.name ?? ""],
   );
-  const status = result.rows[0]?.status;
+  const status = await bacaStatus(user.id);
   if (!status) {
     throw new Error("Status persetujuan pengguna tidak ditemukan.");
   }
@@ -47,11 +53,5 @@ export async function ensureUserApproval(
 export async function isAdminUser(user: AuthUserIdentity): Promise<boolean> {
   if (isRootAdminUserId(user.id)) return true;
 
-  const result = await getDatabasePool().query<{ status: ApprovalStatus }>(
-    `SELECT status
-     FROM sig_user_approvals
-     WHERE user_id = $1`,
-    [user.id],
-  );
-  return result.rows[0]?.status === "approved";
+  return (await bacaStatus(user.id)) === "approved";
 }

@@ -1,28 +1,19 @@
-import { getAuthServer } from "@/lib/auth/server";
+import { getSession } from "@/lib/auth/server";
 import {
   isAdminUser,
   type ApprovalStatus,
   type UserApproval,
 } from "@/lib/auth/approval";
-import { getDatabasePool } from "@/lib/db";
+import { bacaDb, tulisDb } from "@/lib/db";
 
 function failureMessage(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message === "DATABASE_URL belum diatur."
+  return error instanceof Error && error.message.startsWith("DATABASE_URL ")
     ? error.message
     : fallback;
 }
 
 async function getCurrentAdmin() {
-  const { data: session, error } = await getAuthServer().getSession();
-  if (error) {
-    console.error("Gagal memeriksa sesi pengelola pengguna.", error);
-    return {
-      response: Response.json(
-        { error: "Sesi login tidak dapat diverifikasi." },
-        { status: 500 },
-      ),
-    };
-  }
+  const session = await getSession();
   if (!session?.user) {
     return {
       response: Response.json(
@@ -47,20 +38,20 @@ export async function GET() {
     const current = await getCurrentAdmin();
     if (current.response) return current.response;
 
-    const result = await getDatabasePool().query<UserApproval>(
-      `SELECT user_id AS "userId",
+    const users = await bacaDb<UserApproval>(
+      `SELECT user_id AS userId,
               email,
               name,
               status,
-              created_at::text AS "createdAt",
-              reviewed_at::text AS "reviewedAt",
-              reviewed_by_email AS "reviewedBy"
+              DATE_FORMAT(created_at, '%Y-%m-%dT%H:%i:%sZ') AS createdAt,
+              DATE_FORMAT(reviewed_at, '%Y-%m-%dT%H:%i:%sZ') AS reviewedAt,
+              reviewed_by_email AS reviewedBy
        FROM sig_user_approvals
        ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END,
                 created_at ASC`,
     );
     return Response.json(
-      { users: result.rows },
+      { users },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
@@ -103,16 +94,15 @@ export async function PATCH(request: Request) {
     }
 
     const status: ApprovalStatus = payload.status;
-    const result = await getDatabasePool().query(
+    const jumlah = await tulisDb(
       `UPDATE sig_user_approvals
-       SET status = $2,
-           reviewed_at = now(),
-           reviewed_by_email = $3
-       WHERE user_id = $1
-       RETURNING user_id`,
-      [payload.userId, status, current.user.email],
+       SET status = ?,
+           reviewed_at = UTC_TIMESTAMP(),
+           reviewed_by_email = ?
+       WHERE user_id = ?`,
+      [status, current.user.email, payload.userId],
     );
-    if (result.rowCount === 0) {
+    if (jumlah === 0) {
       return Response.json(
         { error: "Pengguna tidak ditemukan." },
         { status: 404 },

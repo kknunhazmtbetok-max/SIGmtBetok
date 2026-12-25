@@ -1,37 +1,38 @@
 import "server-only";
 
-import { createNeonAuth } from "@neon/auth/next/server";
+import { createHash } from "node:crypto";
+import { betterAuth, type BetterAuthOptions } from "better-auth";
+import { getMigrations } from "better-auth/db/migration";
+import { headers } from "next/headers";
+import { getPool } from "@/lib/db";
 
-type NeonAuth = ReturnType<typeof createNeonAuth>;
+async function buatAuth() {
+  const pool = await getPool();
+  const options = {
+    database: pool,
+    // Tanpa BETTER_AUTH_SECRET, kunci diturunkan dari DATABASE_URL yang juga rahasia.
+    secret:
+      process.env.BETTER_AUTH_SECRET ??
+      createHash("sha256").update(`sig-auth:${process.env.DATABASE_URL}`).digest("hex"),
+    baseURL: { allowedHosts: ["sig.oypoint.online", "localhost:*"], protocol: "auto" },
+    // Tidak langsung masuk: akun baru menunggu persetujuan administrator.
+    emailAndPassword: { enabled: true, autoSignIn: false },
+  } satisfies BetterAuthOptions;
+  const { runMigrations } = await getMigrations(options);
+  await runMigrations();
+  return betterAuth(options);
+}
 
-let cachedAuth: NeonAuth | undefined;
+let auth: ReturnType<typeof buatAuth> | undefined;
 
-/**
- * Create the Neon Auth server instance on first use.
- *
- * Instantiating it at module scope makes `next build` fail while Next.js
- * collects route configuration if runtime-only environment variables are not
- * available at build time (for example, on Vercel). Deferring creation keeps
- * the build independent of runtime secrets.
- */
-export function getAuthServer(): NeonAuth {
-  if (cachedAuth) {
-    return cachedAuth;
-  }
-
-  const baseUrl = process.env.NEON_AUTH_BASE_URL;
-  const secret = process.env.NEON_AUTH_COOKIE_SECRET;
-
-  if (!baseUrl || !secret) {
-    throw new Error(
-      "Konfigurasi Neon Auth belum lengkap: atur NEON_AUTH_BASE_URL dan NEON_AUTH_COOKIE_SECRET.",
-    );
-  }
-
-  cachedAuth = createNeonAuth({
-    baseUrl,
-    cookies: { secret },
+export function getAuthServer() {
+  auth ??= buatAuth().catch((error) => {
+    auth = undefined; // Coba lagi pada permintaan berikutnya.
+    throw error;
   });
+  return auth;
+}
 
-  return cachedAuth;
+export async function getSession() {
+  return (await getAuthServer()).api.getSession({ headers: await headers() });
 }

@@ -1,18 +1,11 @@
-import type { NextRequest } from "next/server";
-import { getAuthServer } from "@/lib/auth/server";
+import { getSessionCookie } from "better-auth/cookies";
+import { NextResponse, type NextRequest } from "next/server";
 
-type AuthMiddleware = ReturnType<
-  ReturnType<typeof getAuthServer>["middleware"]
->;
-
-let cachedMiddleware: AuthMiddleware | undefined;
-
+// Pengalihan cepat saja; sesi dan izin tetap diperiksa di layout admin dan API.
 export default function proxy(request: NextRequest) {
-  cachedMiddleware ??= getAuthServer().middleware({
-    loginUrl: "/auth/sign-in",
-  });
-
-  return cachedMiddleware(request);
+  return getSessionCookie(request)
+    ? NextResponse.next()
+    : NextResponse.redirect(new URL("/auth/sign-in", request.url));
 }
 
 export const config = {

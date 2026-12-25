@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { isAuthError } from "@neon/auth/next";
 import { authClient } from "@/lib/auth/client";
 
 type AuthFormProps = {
@@ -22,13 +21,11 @@ export default function AuthForm({ mode }: AuthFormProps) {
   const [pending, setPending] = useState(false);
   const isSignUp = mode === "sign-up";
 
-  function authErrorMessage(authError: unknown): string {
-    if (isAuthError(authError) && authError.code === "invalid_credentials") {
-      return "Email atau kata sandi salah.";
-    }
-    return authError instanceof Error
-      ? authError.message
-      : "Autentikasi gagal. Coba lagi.";
+  function authErrorMessage(authError: { code?: string; status: number }): string {
+    if (authError.code === "INVALID_EMAIL_OR_PASSWORD") return "Email atau kata sandi salah.";
+    if (authError.code?.startsWith("USER_ALREADY_EXISTS")) return "Email ini sudah terdaftar.";
+    if (authError.status === 429) return "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.";
+    return "Autentikasi gagal. Coba lagi.";
   }
 
   async function submitCredentials(event: FormEvent<HTMLFormElement>) {
@@ -39,20 +36,28 @@ export default function AuthForm({ mode }: AuthFormProps) {
 
     try {
       if (isSignUp) {
-        await authClient.signUp.email({
+        const { error: signUpError } = await authClient.signUp.email({
           name: name.trim(),
           email: email.trim(),
           password,
         });
+        if (signUpError) {
+          setError(authErrorMessage(signUpError));
+          return;
+        }
         setNotice("Akun dibuat. Silakan masuk untuk menunggu persetujuan administrator.");
         return;
       }
 
-      await authClient.signIn.email({ email: email.trim(), password });
+      const { error: signInError } = await authClient.signIn.email({ email: email.trim(), password });
+      if (signInError) {
+        setError(authErrorMessage(signInError));
+        return;
+      }
       router.replace("/admin");
       router.refresh();
-    } catch (authError) {
-      setError(authErrorMessage(authError));
+    } catch {
+      setError("Autentikasi gagal. Periksa koneksi lalu coba lagi.");
     } finally {
       setPending(false);
     }
